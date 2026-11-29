@@ -229,13 +229,13 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF242833),
-        border: Border.all(color: const Color(0xFF5D6680), width: 1.5),
+        color: AppColors.surfaceOnDeep,
+        border: Border.all(color: AppColors.outlineOnDeep, width: 1.5),
       ),
       child: ClipOval(
         child: url == null
             ? ColoredBox(
-                color: const Color(0xFF343A48),
+                color: AppColors.surfaceOnDeepHigh,
                 child: Center(
                   child: Text(
                     initials,
@@ -249,7 +249,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
               )
             : Image(image: CachedNetworkImageProvider(url, headers: imageHeadersFor('$_creatorSite${profile.username}')), fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => ColoredBox(
-                  color: const Color(0xFF343A48),
+                  color: AppColors.surfaceOnDeepHigh,
                   child: Center(
                     child: Text(
                       initials,
@@ -277,13 +277,17 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF343B50), Color(0xFF151821), Color(0xFF090A0E)],
+                  colors: [
+                    AppColors.coverGradientTop,
+                    AppColors.coverGradientMid,
+                    AppColors.backgroundDeep,
+                  ],
                 ),
               ),
             )
           : Image(image: CachedNetworkImageProvider(url, headers: imageHeadersFor('$_creatorSite${profile.username}')), fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const ColoredBox(
-                color: Color(0xFF202431),
+                color: AppColors.coverFallback,
               ),
             ),
     );
@@ -336,7 +340,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE53955),
+                    color: AppColors.liveBadge,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -454,7 +458,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
         fit: StackFit.expand,
         children: [
           if (thumb == null)
-            const ColoredBox(color: Color(0xFF242936))
+            const ColoredBox(color: AppColors.surfaceOnDeepAlt)
           else
             Image(
               image: CachedNetworkImageProvider(
@@ -462,14 +466,14 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 headers: imageHeadersFor(item.mediaReferer ?? _creatorSite),
               ),
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF242936)),
+              errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.surfaceOnDeepAlt),
             ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Color(0x99000000)],
+                colors: [Colors.transparent, AppColors.scrimStrong],
                 stops: [.55, 1],
               ),
             ),
@@ -555,7 +559,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                           padding: const EdgeInsets.all(12),
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                            style: TextStyle(color: AppColors.error, fontSize: 12),
                           ),
                         ),
                       ),

@@ -1477,7 +1477,7 @@ class _ReelsPageState extends State<ReelsPage> with WidgetsBindingObserver {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x8C000000), Color(0x00000000)],
+                            colors: [AppColors.scrimBlack8C, Colors.transparent],
                           ),
                         ),
                       ),
@@ -1492,7 +1492,7 @@ class _ReelsPageState extends State<ReelsPage> with WidgetsBindingObserver {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x00000000), Color(0xB3000000)],
+                            colors: [Colors.transparent, AppColors.scrimBlackB3],
                           ),
                         ),
                       ),
@@ -1578,7 +1578,7 @@ class _ReelsTopBar extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.1,
                       shadows: [
-                        Shadow(blurRadius: 10, color: Color(0x66000000))
+                        Shadow(blurRadius: 10, color: AppColors.scrimBlack66)
                       ],
                     ),
                   ),
@@ -1598,7 +1598,7 @@ class _ReelsTopBar extends StatelessWidget {
                 CupertinoIcons.refresh,
                 color: Colors.white,
                 size: 21,
-                shadows: [Shadow(blurRadius: 12, color: Color(0x66000000))],
+                shadows: [Shadow(blurRadius: 12, color: AppColors.scrimBlack66)],
               ),
             ),
           ),
@@ -1615,7 +1615,7 @@ class _ReelsTopBar extends StatelessWidget {
                 color: Colors.white,
                 size: 22,
                 shadows: const [
-                  Shadow(blurRadius: 12, color: Color(0x66000000))
+                  Shadow(blurRadius: 12, color: AppColors.scrimBlack66)
                 ],
               ),
             ),
@@ -2029,7 +2029,7 @@ class _ReelViewState extends State<_ReelView>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x16000000), Color(0x46000000)],
+                colors: [AppColors.scrimBlack16, AppColors.scrimBlack46],
               ),
             ),
           ),
@@ -2084,7 +2084,7 @@ class _ReelViewState extends State<_ReelView>
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0x26000000), Color(0x59000000)],
+                          colors: [AppColors.scrimBlack26, AppColors.scrimBlack59],
                         ),
                       ),
                     ),
@@ -2119,7 +2119,7 @@ class _ReelViewState extends State<_ReelView>
                             height: 58,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Color(0x59000000),
+                              color: AppColors.scrimBlack59,
                             ),
                             child: Icon(
                               _playFeedbackPaused
@@ -2174,7 +2174,7 @@ class _ReelViewState extends State<_ReelView>
                               shadows: [
                                 Shadow(
                                   blurRadius: 28,
-                                  color: Color(0x80000000),
+                                  color: AppColors.scrimBlack80,
                                 ),
                               ],
                             ),
@@ -2250,7 +2250,7 @@ class _ReelViewState extends State<_ReelView>
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0x8C000000),
+                      color: AppColors.scrimBlack8C,
                       borderRadius: BorderRadius.circular(Radii.pill),
                     ),
                     child: const Row(
@@ -2344,15 +2344,15 @@ class _SkipFeedback extends StatelessWidget {
                   width: 78,
                   height: 70,
                   decoration: BoxDecoration(
-                    color: const Color(0xB81A1A1D),
+                    color: AppColors.onMediaBubble,
                     borderRadius: BorderRadius.circular(21),
                     border: Border.all(
-                      color: const Color(0x33FFFFFF),
+                      color: AppColors.scrimWhite33,
                       width: 0.8,
                     ),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x33000000),
+                        color: AppColors.scrimBlack33,
                         blurRadius: 14,
                         offset: Offset(0, 4),
                       ),
@@ -2400,7 +2400,7 @@ class _InfoBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const shadow = [Shadow(blurRadius: 10, color: Color(0x99000000))];
+    const shadow = [Shadow(blurRadius: 10, color: AppColors.scrimStrong)];
     final title = item.title.isEmpty ? 'Untitled' : item.title;
 
     return Column(
@@ -2427,7 +2427,7 @@ class _InfoBlock extends StatelessWidget {
                   ),
                   child: ClipOval(
                     child: ColoredBox(
-                      color: const Color(0xFF30333B),
+                      color: AppColors.onMediaSurfaceHigh,
                       child: item.avatarUrl == null
                           ? const Icon(
                               CupertinoIcons.person_fill,
@@ -2795,7 +2795,7 @@ class _RailButton extends StatelessWidget {
       icon,
       color: onTap == null ? Colors.white54 : iconColor,
       size: size,
-      shadows: const [Shadow(blurRadius: 14, color: Color(0x80000000))],
+      shadows: const [Shadow(blurRadius: 14, color: AppColors.scrimBlack80)],
     );
     return Pressable(
       semanticLabel: semanticLabel ?? label,
@@ -2817,7 +2817,7 @@ class _RailButton extends StatelessWidget {
                   // video frame, bright or dark.
                   const DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0x59000000),
+                      color: AppColors.scrimBlack59,
                       shape: BoxShape.circle,
                     ),
                     child: SizedBox(width: 46, height: 46),
@@ -2830,7 +2830,7 @@ class _RailButton extends StatelessWidget {
                         strokeWidth: 2.4,
                         value: progress! < 0 ? null : progress,
                         color: Colors.white,
-                        backgroundColor: const Color(0x40FFFFFF),
+                        backgroundColor: AppColors.scrimWhite40,
                       ),
                     ),
                   pop == null ? glyph : _PopIcon(trigger: pop!, child: glyph),
@@ -2847,7 +2847,7 @@ class _RailButton extends StatelessWidget {
                 fontSize: 12,
                 height: 1.2,
                 fontWeight: FontWeight.w600,
-                shadows: [Shadow(blurRadius: 10, color: Color(0x99000000))],
+                shadows: [Shadow(blurRadius: 10, color: AppColors.scrimStrong)],
               ),
             ),
           ],
@@ -3077,7 +3077,7 @@ class _ReelProgressBarState extends State<_ReelProgressBar> {
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.15,
                   fontFeatures: [FontFeature.tabularFigures()],
-                  shadows: [Shadow(blurRadius: 8, color: Color(0xAA000000))],
+                  shadows: [Shadow(blurRadius: 8, color: AppColors.scrimBlackAA)],
                 );
 
                 return Stack(
@@ -3106,7 +3106,7 @@ class _ReelProgressBarState extends State<_ReelProgressBar> {
                         height: barHeight,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(Radii.pill),
-                          color: const Color(0x66FFFFFF),
+                          color: AppColors.scrimWhite66,
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(Radii.pill),
@@ -3117,7 +3117,7 @@ class _ReelProgressBarState extends State<_ReelProgressBar> {
                                 alignment: Alignment.centerLeft,
                                 widthFactor: buffered,
                                 child: const ColoredBox(
-                                  color: Color(0x99FFFFFF),
+                                  color: AppColors.scrimWhite99,
                                 ),
                               ),
                               FractionallySizedBox(
@@ -3182,9 +3182,9 @@ class _ReelErrorPanel extends StatelessWidget {
             child: windowsDesktop
                 ? DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1B1D25),
+                      color: AppColors.onMediaSurface,
                       border: Border.all(
-                        color: const Color(0xFF454957),
+                        color: AppColors.onMediaOutline,
                       ),
                       borderRadius: BorderRadius.circular(Radii.large),
                     ),
@@ -3194,7 +3194,8 @@ class _ReelErrorPanel extends StatelessWidget {
                     filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: const Color(0xD91B1D25),
+                        color:
+                            AppColors.onMediaSurface.withValues(alpha: 0.85),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.12),
                         ),
@@ -3237,7 +3238,7 @@ class _ReelErrorPanel extends StatelessWidget {
                 const Text(
                   'Check your connection and try again.',
                   style: TextStyle(
-                    color: Color(0xFFD1D3D9),
+                    color: AppColors.onMediaTextMuted,
                     fontSize: 12,
                     height: 1.3,
                   ),
@@ -3544,13 +3545,13 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
     if (url == null) {
       return const CircleAvatar(
         radius: 19,
-        backgroundColor: Color(0xFF292D36),
+        backgroundColor: AppColors.onMediaAvatar,
         child: Icon(CupertinoIcons.person_fill, size: 17, color: Colors.white70),
       );
     }
     return CircleAvatar(
       radius: 19,
-      backgroundColor: const Color(0xFF292D36),
+      backgroundColor: AppColors.onMediaAvatar,
       backgroundImage: NetworkImage(url),
       onBackgroundImageError: (_, __) {},
     );
@@ -3696,7 +3697,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                   Text(
                     comment.text,
                     style: const TextStyle(
-                      color: Color(0xFFE7E8EC),
+                      color: AppColors.onMediaText,
                       fontSize: 14,
                       height: 1.4,
                     ),
@@ -3756,8 +3757,8 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
           height: sheetHeight,
           clipBehavior: Clip.antiAlias,
           decoration: const BoxDecoration(
-            color: Color(0xFF111318),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            color: AppColors.onMediaSheet,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.large)),
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: bottom),

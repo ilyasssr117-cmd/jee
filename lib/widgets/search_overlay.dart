@@ -670,36 +670,44 @@ class SearchOverlayState extends State<SearchOverlay> {
       );
     }
 
-    return CustomScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        if (people.models.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(margin, Gaps.sm, margin, Gaps.xs),
-              child: Text(
-                'Models \u00b7 ${people.models.length}',
-                style: AppText.label.copyWith(color: AppColors.textSecondary),
-              ),
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: margin),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => ModelRow(
-                  key: ValueKey<String>(people.models[index].url),
-                  model: people.models[index],
+    return RefreshIndicator(
+      onRefresh: _loadPeople,
+      color: AppColors.accentForeground,
+      backgroundColor: AppColors.surface,
+      edgeOffset: context.safe.top + Gaps.sm,
+      displacement: 44,
+      child: CustomScrollView(
+        physics: nativeScrollPhysics(context, alwaysScrollable: true),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+            if (people.models.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(margin, Gaps.sm, margin, Gaps.xs),
+                  child: Text(
+                    'Models \u00b7 ${people.models.length}',
+                    style: AppText.label.copyWith(color: AppColors.textSecondary),
+                  ),
                 ),
-                childCount: people.models.length,
               ),
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => ModelRow(
+                      key: ValueKey<String>(people.models[index].url),
+                      model: people.models[index],
+                    ),
+                    childCount: people.models.length,
+                  ),
+                ),
+              ),
+            ],
+            SliverToBoxAdapter(
+              child: SizedBox(height: Gaps.xl + widget.bottomInset),
             ),
-          ),
         ],
-        SliverToBoxAdapter(
-          child: SizedBox(height: Gaps.xl + widget.bottomInset),
-        ),
-      ],
+      ),
     );
   }
 
@@ -832,13 +840,21 @@ class SearchOverlayState extends State<SearchOverlay> {
       ];
     }
 
-    return CustomScrollView(
-      controller: _scroll,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      scrollCacheExtent: ScrollCacheExtent.pixels(
-        MediaQuery.sizeOf(context).height,
+    return RefreshIndicator(
+      onRefresh: () => _loadPage(reset: true),
+      color: AppColors.accentForeground,
+      backgroundColor: AppColors.surface,
+      edgeOffset: context.safe.top + Gaps.sm,
+      displacement: 44,
+      child: CustomScrollView(
+        controller: _scroll,
+        physics: nativeScrollPhysics(context, alwaysScrollable: true),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        scrollCacheExtent: ScrollCacheExtent.pixels(
+          MediaQuery.sizeOf(context).height,
+        ),
+        slivers: slivers,
       ),
-      slivers: slivers,
     );
   }
 

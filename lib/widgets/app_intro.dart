@@ -134,7 +134,13 @@ class _AppIntroState extends State<AppIntro>
     final reduced = _reduced;
 
     return MediaQuery(
-      data: media.copyWith(textScaler: TextScaler.noScaling),
+      // Respect the user's Dynamic Type setting (HIG) instead of
+      // forcing noScaling; the clamp only keeps the splash wordmark
+      // composition intact at extreme scales.
+      data: media.copyWith(
+        textScaler:
+            media.textScaler.clamp(minScaleFactor: 0.8, maxScaleFactor: 1.3),
+      ),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: const SystemUiOverlayStyle(
           statusBarIconBrightness: Brightness.light,

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
@@ -11,6 +10,16 @@ import 'glass.dart';
 enum AppTab { home, search, reels, library, settings }
 
 const double kBottomBarHeight = 74;
+
+/// Inner padding of the dock. The selected indicator's radius is
+/// derived from it (Radii.dock - kBottomBarPadding) so the nested
+/// shapes stay concentric — Apple's harmony rule for layered
+/// rounded rects.
+const double kBottomBarPadding = 5;
+
+/// Dock height in the minimized state (iOS 26 tab-bar minimize
+/// style): icon wells only, labels hidden.
+const double kBottomBarMinimizedHeight = 48;
 
 double appDockHeight(BuildContext context) {
   final scale = MediaQuery.textScalerOf(context).scale(11) / 11;
@@ -29,12 +38,18 @@ class AppBottomBar extends StatefulWidget {
     required this.onSelect,
     this.bottomGap,
     this.isTabEnabled,
+    this.minimized = false,
   });
 
   final AppTab selected;
   final ValueChanged<AppTab> onSelect;
   final double? bottomGap;
   final bool Function(AppTab tab)? isTabEnabled;
+
+  /// iOS 26 minimize behavior: when true the dock shrinks to its
+  /// compact height and hides tab labels (driven by feed scrolling
+  /// at the shell level).
+  final bool minimized;
 
   @override
   State<AppBottomBar> createState() => _AppBottomBarState();
@@ -142,7 +157,11 @@ class _AppBottomBarState extends State<AppBottomBar> {
         widget.bottomGap ?? math.max(context.safe.bottom - 4, 10.0).toDouble();
     final width =
         math.min(MediaQuery.sizeOf(context).width - 20, 420.0).toDouble();
-    final dockHeight = appDockHeight(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final animDuration = reduceMotion ? Duration.zero : Motion.normal;
+    final dockHeight = widget.minimized
+        ? kBottomBarMinimizedHeight
+        : appDockHeight(context);
     final tabs = _visibleTabs;
     if (tabs.isEmpty) return const SizedBox.shrink();
 
@@ -153,98 +172,83 @@ class _AppBottomBarState extends State<AppBottomBar> {
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: EdgeInsets.only(bottom: bottom),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(27),
-            child: SoftBackdrop(
-              filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-              child: Container(
-                width: width,
-                height: dockHeight,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: AppColors.palette.brightness == Brightness.dark
-                      ? const Color(0xD21A2040)
-                      : const Color(0xE8F5F6F8),
-                  borderRadius: BorderRadius.circular(27),
-                  border: Border.all(
-                    color: AppColors.outline,
-                    width: 0.7,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final itemWidth = constraints.maxWidth / tabs.length;
-                    final selectedLeft = tabs
-                            .indexWhere((item) => item.tab == _indicatorTab)
-                            .clamp(0, tabs.length - 1) *
-                        itemWidth;
-                    final indicatorLeft = _dragging
-                        ? (_dragIndicatorLeft ?? selectedLeft)
-                        : selectedLeft;
-                    return SizedBox(
-                      key: _barKey,
-                      height: dockHeight - 10,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          if (_dragging)
-                            Positioned(
-                              left: indicatorLeft,
-                              top: 0,
-                              bottom: 0,
-                              width: itemWidth,
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 2),
-                                child: _GlassIndicator(),
-                              ),
-                            )
-                          else
-                            AnimatedPositioned(
-                              duration: const Duration(milliseconds: 230),
-                              curve: Curves.easeOutCubic,
-                              left: indicatorLeft,
-                              top: 0,
-                              bottom: 0,
-                              width: itemWidth,
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 2),
-                                child: _GlassIndicator(),
-                              ),
+          child: AnimatedContainer(
+            duration: animDuration,
+            curve: Motion.curve,
+            width: width,
+            height: dockHeight,
+            child: GlassSurface(
+              borderRadius: Radii.dock,
+              tint: AppColors.barGlass,
+              padding: const EdgeInsets.all(kBottomBarPadding),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final itemWidth = constraints.maxWidth / tabs.length;
+                  final selectedLeft = tabs
+                          .indexWhere((item) => item.tab == _indicatorTab)
+                          .clamp(0, tabs.length - 1) *
+                      itemWidth;
+                  final indicatorLeft = _dragging
+                      ? (_dragIndicatorLeft ?? selectedLeft)
+                      : selectedLeft;
+                  return SizedBox(
+                    key: _barKey,
+                    height: constraints.maxHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        if (_dragging)
+                          Positioned(
+                            left: indicatorLeft,
+                            top: 0,
+                            bottom: 0,
+                            width: itemWidth,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 2),
+                              child: _GlassIndicator(),
                             ),
-                          Row(
-                            children: [
-                              for (final item in tabs)
-                                SizedBox(
-                                  key: _tabKeys[item.tab],
-                                  width: itemWidth,
-                                  child: _TabItem(
-                                    icon: item.icon,
-                                    label: item.label,
-                                    active: _indicatorTab == item.tab,
-                                    onTap: () {
-                                      Haptics.play(Haptic.selection);
-                                      widget.onSelect(item.tab);
-                                    },
-                                    onLongPressStart: () =>
-                                        _beginDrag(item.tab),
-                                    onLongPressMove: _updateDrag,
-                                    onLongPressEnd: _finishDrag,
-                                  ),
-                                ),
-                            ],
+                          )
+                        else
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 230),
+                            curve: Curves.easeOutCubic,
+                            left: indicatorLeft,
+                            top: 0,
+                            bottom: 0,
+                            width: itemWidth,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 2),
+                              child: _GlassIndicator(),
+                            ),
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        Row(
+                          children: [
+                            for (final item in tabs)
+                              SizedBox(
+                                key: _tabKeys[item.tab],
+                                width: itemWidth,
+                                child: _TabItem(
+                                  height: constraints.maxHeight,
+                                  compact: widget.minimized,
+                                  icon: item.icon,
+                                  label: item.label,
+                                  active: _indicatorTab == item.tab,
+                                  onTap: () {
+                                    Haptics.play(Haptic.selection);
+                                    widget.onSelect(item.tab);
+                                  },
+                                  onLongPressStart: () =>
+                                      _beginDrag(item.tab),
+                                  onLongPressMove: _updateDrag,
+                                  onLongPressEnd: _finishDrag,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -260,13 +264,13 @@ class _GlassIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(17),
+      borderRadius: BorderRadius.circular(Radii.dock - kBottomBarPadding),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.palette.brightness == Brightness.dark
               ? Colors.white.withValues(alpha: 0.065)
               : AppColors.accentSoft.withValues(alpha: 0.82),
-          borderRadius: BorderRadius.circular(17),
+          borderRadius: BorderRadius.circular(Radii.dock - kBottomBarPadding),
         ),
       ),
     );
@@ -278,6 +282,8 @@ class _TabItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.active,
+    required this.height,
+    this.compact = false,
     required this.onTap,
     required this.onLongPressStart,
     required this.onLongPressMove,
@@ -287,6 +293,8 @@ class _TabItem extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool active;
+  final double height;
+  final bool compact;
   final VoidCallback onTap;
   final VoidCallback onLongPressStart;
   final ValueChanged<Offset> onLongPressMove;
@@ -306,7 +314,7 @@ class _TabItem extends StatelessWidget {
           onLongPressMove(details.globalPosition),
       onLongPressEnd: (_) => onLongPressEnd(),
       child: SizedBox(
-        height: appDockHeight(context) - 10,
+        height: height,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
@@ -316,11 +324,12 @@ class _TabItem extends StatelessWidget {
               curve: Motion.curve,
               width: 54,
               height: 26,
-              decoration: BoxDecoration(
-                // Premium active-pill: the selected destination sits
-                // on a soft brand surface instead of only tinting.
-                color: active ? AppColors.accentSoft : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
+              decoration: const BoxDecoration(
+                // No pill of its own: the sliding _GlassIndicator is
+                // the single selected-state frame. Tinting the icon
+                // well too produced a pill-inside-a-pill double frame.
+                color: Colors.transparent,
+                borderRadius: BorderRadius.all(Radius.circular(Radii.pill)),
               ),
               child: AnimatedScale(
                 scale: active ? 1.08 : 1,
@@ -329,27 +338,30 @@ class _TabItem extends StatelessWidget {
                 child: Center(child: Icon(icon, size: 21, color: color)),
               ),
             ),
-            const SizedBox(height: 4),
-            AnimatedDefaultTextStyle(
-              duration: Motion.quick,
-              curve: Motion.curve,
-              style: TextStyle(
-                fontSize: 11,
-                height: 1.1,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                letterSpacing: 0.1,
-                color: active ? AppColors.textPrimary : AppColors.textTertiary,
-              ),
-              child: Text(
-                _accessibleLabel(
-                  label,
-                  MediaQuery.textScalerOf(context).scale(11) / 11,
+            if (!compact) ...[
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: Motion.quick,
+                curve: Motion.curve,
+                style: TextStyle(
+                  fontSize: 11,
+                  height: 1.1,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  letterSpacing: 0.1,
+                  color:
+                      active ? AppColors.textPrimary : AppColors.textTertiary,
                 ),
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.visible,
+                child: Text(
+                  _accessibleLabel(
+                    label,
+                    MediaQuery.textScalerOf(context).scale(11) / 11,
+                  ),
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.visible,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
-import '../design_tokens.dart';
 import '../models.dart';
 import 'tv_controls.dart';
 import 'video_artwork.dart';
@@ -40,23 +39,23 @@ class TvHomeShelves extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(48, 28, 48, 48),
       children: [
         if (hero != null) _hero(context, hero),
-        if (hero != null) const SizedBox(height: VxSpace.xxl),
+        if (hero != null) const SizedBox(height: Gaps.xxl),
         _shelfTitle('Latest videos'),
-        const SizedBox(height: VxSpace.md),
+        const SizedBox(height: Gaps.md),
         _landscapeRow(rest.take(14).toList()),
-        const SizedBox(height: VxSpace.xxl),
+        const SizedBox(height: Gaps.xxl),
         _shelfTitle('Reels — vertical videos'),
-        const SizedBox(height: VxSpace.md),
+        const SizedBox(height: Gaps.md),
         _portraitEntry(context),
         if (rest.length > 14) ...[
-          const SizedBox(height: VxSpace.xxl),
+          const SizedBox(height: Gaps.xxl),
           _shelfTitle('More to explore'),
-          const SizedBox(height: VxSpace.md),
+          const SizedBox(height: Gaps.md),
           _landscapeRow(rest.skip(14).take(14).toList()),
         ],
         if (loading)
           const Padding(
-            padding: EdgeInsets.only(top: VxSpace.xl),
+            padding: EdgeInsets.only(top: Gaps.xl),
             child: Center(child: CircularProgressIndicator()),
           ),
       ],
@@ -67,7 +66,7 @@ class TvHomeShelves extends StatelessWidget {
         text,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: VxType.sectionTitle + 4,
+          fontSize: TvType.sectionTitle + 4,
           fontWeight: FontWeight.w700,
         ),
       );
@@ -136,7 +135,7 @@ class TvHomeShelves extends StatelessWidget {
                           'OK to open',
                           style: TextStyle(
                             color: Colors.white70,
-                            fontSize: VxType.tvMetadata,
+                            fontSize: TvType.metadata,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -159,7 +158,7 @@ class TvHomeShelves extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: VxSpace.lg),
+        separatorBuilder: (_, __) => const SizedBox(width: Gaps.lg),
         itemBuilder: (context, index) {
           final video = items[index];
           return TvVideoCard(
@@ -186,7 +185,7 @@ class TvHomeShelves extends StatelessWidget {
             aspectRatio: 9 / 16,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: VxBrand.heroWash,
+                gradient: AppColors.heroWash,
                 borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: Column(
@@ -199,7 +198,7 @@ class TvHomeShelves extends StatelessWidget {
                     'Open Reels',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: VxType.tvCardTitle,
+                      fontSize: TvType.cardTitle,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -208,7 +207,7 @@ class TvHomeShelves extends StatelessWidget {
                     'Vertical 9:16',
                     style: TextStyle(
                       color: Colors.white60,
-                      fontSize: VxType.tvMetadata,
+                      fontSize: TvType.metadata,
                     ),
                   ),
                 ],

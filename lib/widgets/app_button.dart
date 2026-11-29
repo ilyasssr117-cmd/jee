@@ -70,8 +70,8 @@ class AppButton extends StatelessWidget {
     final tertiary = style == AppButtonStyle.tertiary;
     final Color foreground =
         primary || onDark ? Colors.white : AppColors.textPrimary;
-    const desktopOnDarkBackground = Color(0xFF252A3A);
-    const desktopOnDarkOutline = Color(0xFF454B64);
+    const desktopOnDarkBackground = AppColors.desktopSurface;
+    const desktopOnDarkOutline = AppColors.desktopOutline;
     final Color background = primary
         ? AppColors.accentStrong
         : (tertiary
@@ -177,18 +177,18 @@ class AppChip extends StatelessWidget {
               color: selected
                   ? AppColors.accentStrong
                   : (onDark && !windowsDesktop
-                      ? const Color(0x1FFFFFFF)
+                      ? OnDark.outline
                       : onDark
-                          ? const Color(0xFF252A3A)
+                          ? AppColors.desktopSurface
                           : AppColors.surfaceHigh),
               borderRadius: BorderRadius.circular(Radii.pill),
               border: Border.all(
                 color: selected
                     ? Colors.transparent
                     : (onDark && !windowsDesktop
-                        ? const Color(0x1FFFFFFF)
+                        ? OnDark.outline
                         : onDark
-                            ? const Color(0xFF454B64)
+                            ? AppColors.desktopOutline
                             : AppColors.outline),
               ),
             ),
@@ -256,7 +256,7 @@ class RoundIconButton extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: windowsDesktop ? const Color(0xFF252A3A) : background,
+              color: windowsDesktop ? AppColors.desktopSurface : background,
               border: Border.all(color: const Color(0x26FFFFFF)),
             ),
             child: Icon(icon, size: iconSize ?? 22, color: color),

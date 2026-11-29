@@ -67,6 +67,13 @@ class Palette {
   );
 }
 
+/// Bundled UI typeface (assets/fonts/, registered in pubspec.yaml).
+/// One family for the whole app so screens stop falling back to the
+/// platform default (Roboto/SF) voice.
+abstract final class AppFont {
+  static const String family = 'Manrope';
+}
+
 abstract final class AppColors {
   static Palette palette = Palette.dark;
 
@@ -85,6 +92,74 @@ abstract final class AppColors {
   /// Deepest background shade (below [background]); used by
   /// full-bleed artwork surfaces such as creator pages.
   static const Color backgroundDeep = Color(0xFF090A0E);
+
+  /// Surfaces/text that live on top of media or an always-dark
+  /// backdrop (reels overlays, comment sheet). These never flip with
+  /// the palette: their context is dark in both themes.
+  static const Color onMediaSurface = Color(0xFF1B1D25);
+  static const Color onMediaSurfaceHigh = Color(0xFF30333B);
+  static const Color onMediaSheet = Color(0xFF111318);
+  static const Color onMediaAvatar = Color(0xFF292D36);
+  static const Color onMediaOutline = Color(0xFF454957);
+  static const Color onMediaBubble = Color(0xB81A1A1D);
+  static const Color onMediaText = Color(0xFFE7E8EC);
+  static const Color onMediaTextMuted = Color(0xFFD1D3D9);
+
+  /// Creator-page surfaces on [backgroundDeep] (always dark).
+  static const Color surfaceOnDeep = Color(0xFF242833);
+  static const Color surfaceOnDeepHigh = Color(0xFF343A48);
+  static const Color surfaceOnDeepAlt = Color(0xFF242936);
+  static const Color outlineOnDeep = Color(0xFF5D6680);
+  static const Color coverGradientTop = Color(0xFF343B50);
+  static const Color coverGradientMid = Color(0xFF151821);
+  static const Color coverFallback = Color(0xFF202431);
+  static const Color liveBadge = Color(0xFFE53955);
+
+  /// Strongest sanctioned black scrim over artwork/video.
+  static const Color scrimStrong = Color(0x99000000);
+
+  /// Media scrims over video/artwork (reels overlays, shadows,
+  /// gradient stops). Named by their alpha byte so the value is
+  /// readable at the call site; these never flip with the palette
+  /// because their context (video) is dark in both themes.
+  static const Color scrimBlack16 = Color(0x16000000);
+  static const Color scrimBlack26 = Color(0x26000000);
+  static const Color scrimBlack33 = Color(0x33000000);
+  static const Color scrimBlack46 = Color(0x46000000);
+  static const Color scrimBlack59 = Color(0x59000000);
+  static const Color scrimBlack66 = Color(0x66000000);
+  static const Color scrimBlack80 = Color(0x80000000);
+  static const Color scrimBlack8C = Color(0x8C000000);
+  static const Color scrimBlackAA = Color(0xAA000000);
+  static const Color scrimBlackB3 = Color(0xB3000000);
+  static const Color scrimWhite33 = Color(0x33FFFFFF);
+  static const Color scrimWhite40 = Color(0x40FFFFFF);
+  static const Color scrimWhite66 = Color(0x66FFFFFF);
+  static const Color scrimWhite99 = Color(0x99FFFFFF);
+
+  /// Translucent fill of the floating bottom dock (Liquid Glass
+  /// tint). Consumed by GlassSurface as its tint, so the bar and
+  /// any future glass surface share one sanctioned fill per theme.
+  static Color get barGlass => palette.brightness == Brightness.dark
+      ? const Color(0xD21A2040)
+      : const Color(0xE8F5F6F8);
+
+  /// iOS segmented-control thumb in dark mode (system gray);
+  /// in light mode the thumb is plain white per platform convention.
+  static const Color segmentedThumbDark = Color(0xFF636366);
+
+  /// The only sanctioned brand gradient: a restrained indigo→ink
+  /// wash for hero/featured surfaces (absorbed from the retired
+  /// design_tokens.dart VxBrand so this file is the single system).
+  static const LinearGradient heroWash = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF1B1E3D), Color(0xFF0C1020)],
+  );
+
+  /// Windows desktop chrome surfaces (app_button.dart).
+  static const Color desktopSurface = Color(0xFF252A3A);
+  static const Color desktopOutline = Color(0xFF454B64);
 
   static Color get accentStrong => palette.brightness == Brightness.light
       ? const Color(0xFF555FB8)
@@ -117,7 +192,7 @@ abstract final class Gaps {
 }
 
 abstract final class Radii {
-  static const double card = 22;
+  static const double card = 18;
   static const double button = 16;
   static const double field = 16;
   static const double pill = 999;
@@ -126,6 +201,11 @@ abstract final class Radii {
   static const double medium = 22;
   static const double large = 26;
   static const double hero = 28;
+
+  /// Floating bottom dock radius. Nested elements derive theirs
+  /// from this minus their inset so the shapes stay concentric
+  /// (Apple's harmony rule): indicator = dock − dock padding.
+  static const double dock = 27;
 }
 
 abstract final class Motion {
@@ -157,6 +237,7 @@ class TextSet {
   final Palette palette;
 
   TextStyle get display => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 28,
         height: 1.12,
         fontWeight: FontWeight.w700,
@@ -165,6 +246,7 @@ class TextSet {
       );
 
   TextStyle get headline => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 21,
         height: 1.18,
         fontWeight: FontWeight.w700,
@@ -173,6 +255,7 @@ class TextSet {
       );
 
   TextStyle get title => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 16,
         height: 1.25,
         fontWeight: FontWeight.w600,
@@ -180,6 +263,7 @@ class TextSet {
       );
 
   TextStyle get cardTitle => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 15,
         height: 1.25,
         fontWeight: FontWeight.w600,
@@ -187,6 +271,7 @@ class TextSet {
       );
 
   TextStyle get body => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 14,
         height: 1.4,
         fontWeight: FontWeight.w400,
@@ -194,6 +279,7 @@ class TextSet {
       );
 
   TextStyle get label => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 14,
         height: 1.2,
         fontWeight: FontWeight.w600,
@@ -201,6 +287,7 @@ class TextSet {
       );
 
   TextStyle get caption => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 12,
         height: 1.3,
         fontWeight: FontWeight.w500,
@@ -208,6 +295,7 @@ class TextSet {
       );
 
   TextStyle get overline => TextStyle(
+        fontFamily: AppFont.family,
         fontSize: 11,
         height: 1.2,
         fontWeight: FontWeight.w700,
@@ -229,6 +317,17 @@ abstract final class AppText {
   static TextStyle get overline => _set.overline;
 }
 
+/// TV type scale (10-foot UI): text is read from ~3m, so sizes sit
+/// above the phone scale. Absorbed from the retired
+/// design_tokens.dart (VxType) — app_theme.dart is now the single
+/// design system; there is no second token layer.
+abstract final class TvType {
+  static const double sectionTitle = 20;
+  static const double cardTitle = 17;
+  static const double body = 16;
+  static const double metadata = 14;
+}
+
 const TextSet darkText = TextSet(Palette.dark);
 
 ThemeData buildAppTheme(Brightness brightness) {
@@ -236,6 +335,7 @@ ThemeData buildAppTheme(Brightness brightness) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: brightness,
+    fontFamily: AppFont.family,
     scaffoldBackgroundColor: p.background,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.accent,
@@ -253,6 +353,7 @@ ThemeData buildAppTheme(Brightness brightness) {
 
   return base.copyWith(
     textTheme: base.textTheme.apply(
+      fontFamily: AppFont.family,
       bodyColor: p.textPrimary,
       displayColor: p.textPrimary,
     ),
@@ -263,6 +364,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
+        fontFamily: AppFont.family,
         color: p.textPrimary,
         fontSize: 20,
         fontWeight: FontWeight.w600,
@@ -284,8 +386,8 @@ ThemeData buildAppTheme(Brightness brightness) {
       isDense: true,
       fillColor: p.surfaceHigh,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      hintStyle: TextStyle(color: p.textTertiary),
-      labelStyle: TextStyle(color: p.textSecondary),
+      hintStyle: TextStyle(fontFamily: AppFont.family, color: p.textTertiary),
+      labelStyle: TextStyle(fontFamily: AppFont.family, color: p.textSecondary),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Radii.field),
         borderSide: BorderSide(color: p.outline),
@@ -376,7 +478,11 @@ ThemeData buildAppTheme(Brightness brightness) {
       backgroundColor: p.brightness == Brightness.dark
           ? OnDark.surfaceHigh
           : const Color(0xFF292F49),
-      contentTextStyle: const TextStyle(fontSize: 14, color: Colors.white),
+      contentTextStyle: const TextStyle(
+        fontFamily: AppFont.family,
+        fontSize: 14,
+        color: Colors.white,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.button),
       ),

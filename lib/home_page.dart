@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
+import 'package:flutter/rendering.dart'
+    show ScrollCacheExtent, ScrollDirection;
 import 'package:flutter/services.dart';
 
 import 'app_settings.dart';
@@ -91,6 +92,11 @@ class _HomePageState extends State<HomePage>
   static const String _hintsKey = 'hints_v1';
 
   final ScrollController _scroll = ScrollController();
+
+  /// iOS 26 tab-bar minimize state: true while the user is
+  /// scrolling a feed downward; the dock shrinks until they
+  /// scroll back up. Driven by [_handleUserScroll] at shell level.
+  bool _barMinimized = false;
 
   final List<Video> _videos = <Video>[];
   Video? _featured;
@@ -845,20 +851,31 @@ class _HomePageState extends State<HomePage>
               body: Focus(
                 autofocus: true,
                 onKeyEvent: _onDesktopNavigationKey,
-                child: Stack(
-                  fit: StackFit.expand,
+                child: NotificationListener<UserScrollNotification>(
+                  onNotification: _handleUserScroll,
+                  child: Stack(
+                    fit: StackFit.expand,
                   children: [
                     // Signature cinematic backdrop: a deep indigo
                     // bloom at the top fading into the brand
                     // background — depth behind every section
-                    // without touching content contrast.
-                    const DecoratedBox(
+                    // without touching content contrast. The colors
+                    // follow the active palette: the bloom is a dark
+                    // theme signature, while light mode fades from
+                    // the surface into the light background so text
+                    // tokens (which flip) never land on a dark field.
+                    DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF171A38), Color(0xFF0C1020)],
-                          stops: [0, 0.45],
+                          colors: [
+                            AppColors.palette.brightness == Brightness.dark
+                                ? const Color(0xFF171A38)
+                                : AppColors.surface,
+                            AppColors.background,
+                          ],
+                          stops: const [0, 0.45],
                         ),
                       ),
                     ),
@@ -908,6 +925,7 @@ class _HomePageState extends State<HomePage>
                             ),
                     ),
                   ],
+                  ),
                 ),
               ),
               bottomNavigationBar: tvLayout
@@ -928,6 +946,7 @@ class _HomePageState extends State<HomePage>
                                 },
                           onSelect: _onTabSelect,
                           isTabEnabled: _isTabEnabled,
+                          minimized: _barMinimized,
                         ),
                       ),
                     ),
@@ -936,6 +955,24 @@ class _HomePageState extends State<HomePage>
         );
       },
     );
+  }
+
+  /// Shell-level minimize driver: vertical scrolls anywhere in the
+  /// body subtree (home feed, library, settings, search results)
+  /// bubble a [UserScrollNotification] up to the listener wrapped
+  /// around the body. Scrolling down minimizes the dock; scrolling
+  /// up restores it — the iOS 26 tab bar behavior.
+  bool _handleUserScroll(UserScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    final minimized = switch (notification.direction) {
+      ScrollDirection.reverse => true,
+      ScrollDirection.forward => false,
+      ScrollDirection.idle => _barMinimized,
+    };
+    if (minimized != _barMinimized) {
+      setState(() => _barMinimized = minimized);
+    }
+    return false;
   }
 
   Widget _buildHome(
@@ -1135,11 +1172,13 @@ class _RidingTabBar extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.isTabEnabled,
+    required this.minimized,
   });
 
   final AppTab selected;
   final ValueChanged<AppTab> onSelect;
   final bool Function(AppTab tab) isTabEnabled;
+  final bool minimized;
 
   @override
   Widget build(BuildContext context) {
@@ -1158,6 +1197,7 @@ class _RidingTabBar extends StatelessWidget {
             selected: selected,
             onSelect: onSelect,
             isTabEnabled: isTabEnabled,
+            minimized: minimized,
             bottomGap: 0,
           ),
         ),

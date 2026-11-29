@@ -488,7 +488,13 @@ class _Segmented<T extends Object> extends StatelessWidget {
         child: CupertinoSlidingSegmentedControl<T>(
           groupValue: value,
           backgroundColor: AppColors.surfaceHigh,
-          thumbColor: AppColors.accentStrong,
+          // Platform convention: the sliding thumb is neutral
+          // (white in light mode, system gray in dark), never the
+          // brand accent. The accent survives only in the selected
+          // label weight/color pairing below.
+          thumbColor: AppColors.palette.brightness == Brightness.dark
+              ? AppColors.segmentedThumbDark
+              : Colors.white,
           padding: const EdgeInsets.all(3),
           children: <T, Widget>{
             for (final (option, label) in options)
@@ -501,7 +507,9 @@ class _Segmented<T extends Object> extends StatelessWidget {
                   style: AppText.label.copyWith(
                     fontSize: 13,
                     color: option == value
-                        ? Colors.white
+                        ? (AppColors.palette.brightness == Brightness.dark
+                            ? Colors.white
+                            : AppColors.textPrimary)
                         : AppColors.textSecondary,
                   ),
                 ),

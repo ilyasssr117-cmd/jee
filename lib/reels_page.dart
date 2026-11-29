@@ -1565,7 +1565,7 @@ class _ReelsTopBar extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 44),
-          const Expanded(
+          Expanded(
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -3783,7 +3783,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                   padding: const EdgeInsets.fromLTRB(18, 16, 8, 12),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Comments',
                           style: darkText.headline.copyWith(

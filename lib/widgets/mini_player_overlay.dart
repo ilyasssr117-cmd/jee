@@ -48,7 +48,7 @@ class MiniPlayerOverlay extends StatelessWidget {
             direction: DismissDirection.horizontal,
             onDismissed: (_) => unawaited(MiniPlayer.instance.close()),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(Radii.medium),
               child: SoftBackdrop(
                 filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                 enabled: false,
@@ -62,7 +62,7 @@ class MiniPlayerOverlay extends StatelessWidget {
                           ? const [Color(0xE52E3A70), Color(0xD21B2448)]
                           : const [Color(0xF4FFFFFF), Color(0xE8EAEDFF)],
                     ),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(Radii.medium),
                     border: Border.all(
                       color: Colors.white.withValues(
                         alpha: AppColors.palette.brightness == Brightness.dark
@@ -183,7 +183,7 @@ class MiniPlayerOverlay extends StatelessWidget {
                                       .clamp(0.0, 1.0)
                                       .toDouble();
                               return ClipRRect(
-                                borderRadius: BorderRadius.circular(99),
+                                borderRadius: BorderRadius.circular(Radii.pill),
                                 child: SizedBox(
                                   height: 2,
                                   child: LinearProgressIndicator(

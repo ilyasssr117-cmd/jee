@@ -239,7 +239,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 child: Center(
                   child: Text(
                     initials,
-                    style: TextStyle(
+                    style: darkText.title.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       fontSize: size * .35,
@@ -253,7 +253,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                   child: Center(
                     child: Text(
                       initials,
-                      style: TextStyle(
+                      style: darkText.title.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
                         fontSize: size * .35,
@@ -301,7 +301,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: darkText.headline.copyWith(
                 color: Colors.white,
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
@@ -312,7 +312,10 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white60, fontSize: 12),
+              style: darkText.caption.copyWith(
+                color: Colors.white60,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ],
         ),
@@ -341,11 +344,15 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.liveBadge,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(Radii.sheet),
                   ),
-                  child: const Text(
+                  child: Text(
                     'LIVE',
-                    style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900),
+                    style: darkText.caption.copyWith(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
@@ -361,18 +368,28 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
+                style: darkText.headline.copyWith(
+                  color: Colors.white,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 3),
               Text(
                 '@${profile.username}',
-                style: const TextStyle(color: Colors.white60, fontSize: 13),
+                style: darkText.caption.copyWith(
+                  color: Colors.white60,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
               if ((profile.bio ?? '').isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
                   profile.bio!,
-                  style: TextStyle(color: Colors.white.withValues(alpha: .86), height: 1.4),
+                  style: darkText.body.copyWith(
+                    color: Colors.white.withValues(alpha: .86),
+                  ),
                 ),
               ],
               const SizedBox(height: 20),
@@ -404,14 +421,20 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 children: [
                   const Icon(CupertinoIcons.play_rectangle_fill, color: Colors.white, size: 17),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Videos',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
+                    style: darkText.cardTitle.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     '${_reels.length}',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: darkText.caption.copyWith(
+                      color: Colors.white54,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ],
               ),
@@ -419,12 +442,18 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
               if (profile.likesCount != null)
                 Text(
                   '${_compact(profile.likesCount)} likes',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: darkText.caption.copyWith(
+                    color: Colors.white54,
+                    fontWeight: FontWeight.w400,
+                  ),
                 )
               else if (totalLikes > 0)
                 Text(
                   '${_compact(totalLikes)} likes',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  style: darkText.caption.copyWith(
+                    color: Colors.white54,
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
             ],
           ),
@@ -437,7 +466,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: .06),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(color: Colors.white.withValues(alpha: .09)),
         ),
         child: Row(
@@ -445,7 +474,13 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
           children: [
             Icon(icon, color: Colors.white60, size: 13),
             const SizedBox(width: 5),
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            Text(
+              label,
+              style: darkText.caption.copyWith(
+                color: Colors.white70,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ],
         ),
       );
@@ -492,13 +527,21 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                 Expanded(
                   child: Text(
                     _compact(item.likes),
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                    style: darkText.caption.copyWith(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 if (item.durationSec > 0)
                   Text(
                     _duration(item.durationSec),
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                    style: darkText.caption.copyWith(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
               ],
             ),
@@ -524,7 +567,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
           profile == null ? '@${widget.username}' : '@${profile.username}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          style: darkText.title.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       body: _loading
@@ -541,7 +584,7 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                         Text(
                           'Could not load @${widget.username}.\n$_error',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70, height: 1.4),
+                          style: darkText.body.copyWith(color: Colors.white70),
                         ),
                         const SizedBox(height: 16),
                         OutlinedButton(onPressed: _loadAccount, child: const Text('Try again')),
@@ -559,7 +602,10 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                           padding: const EdgeInsets.all(12),
                           child: Text(
                             _error!,
-                            style: TextStyle(color: AppColors.error, fontSize: 12),
+                            style: darkText.caption.copyWith(
+                              color: AppColors.error,
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
                         ),
                       ),
@@ -580,11 +626,16 @@ class _XxxFollowCreatorPageState extends State<XxxFollowCreatorPage> {
                         ),
                       )
                     else
-                      const SliverToBoxAdapter(
+                      SliverToBoxAdapter(
                         child: Padding(
-                          padding: EdgeInsets.all(28),
+                          padding: const EdgeInsets.all(28),
                           child: Center(
-                            child: Text('No videos yet.', style: TextStyle(color: Colors.white60)),
+                            child: Text(
+                              'No videos yet.',
+                              style: darkText.body.copyWith(
+                                color: Colors.white60,
+                              ),
+                            ),
                           ),
                         ),
                       ),

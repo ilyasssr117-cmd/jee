@@ -1330,8 +1330,8 @@ class _PhotoViewerPageState extends State<PhotoViewerPage> {
       if (target >= 0 && target < count) {
         unawaited(_pages.animateToPage(
           target,
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
+          duration: Motion.normal,
+          curve: Motion.curve,
         ));
       }
       return KeyEventResult.handled;

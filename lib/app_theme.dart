@@ -191,25 +191,35 @@ abstract final class Gaps {
   static const double xxl = 32;
 }
 
+/// The single radii family. One descending scale with role names —
+/// pick by the surface's role, never by copying a number:
+/// pill (chips/tracks) > hero (hero cards) > dock (floating bar) >
+/// large (sheets/panels) > medium (dialogs, mini player) > sheet
+/// (badges, tiles, option rows) > card (content cards) > button /
+/// field (controls). button and field intentionally share 16: they
+/// are distinct roles (actions vs inputs) on the same step.
 abstract final class Radii {
-  static const double card = 18;
-  static const double button = 16;
-  static const double field = 16;
   static const double pill = 999;
-
-  static const double small = 12;
-  static const double medium = 22;
-  static const double large = 26;
   static const double hero = 28;
 
   /// Floating bottom dock radius. Nested elements derive theirs
   /// from this minus their inset so the shapes stay concentric
   /// (Apple's harmony rule): indicator = dock − dock padding.
   static const double dock = 27;
+  static const double large = 26;
+  static const double medium = 22;
+  static const double sheet = 20;
+  static const double card = 18;
+  static const double button = 16;
+  static const double field = 16;
 }
 
 abstract final class Motion {
   static const Duration quick = Duration(milliseconds: 120);
+
+  /// Short structural swaps (switcher swaps, container resizes,
+  /// scroll settles) that sit between [quick] and [normal].
+  static const Duration micro = Duration(milliseconds: 160);
   static const Duration normal = Duration(milliseconds: 220);
   static const Duration fade = Duration(milliseconds: 320);
   static const Duration scroll = Duration(milliseconds: 260);
@@ -424,7 +434,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       dragHandleColor: p.textTertiary.withValues(alpha: 0.5),
       modalBackgroundColor: p.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.hero)),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -432,7 +442,7 @@ ThemeData buildAppTheme(Brightness brightness) {
       surfaceTintColor: Colors.transparent,
       elevation: 14,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(Radii.card),
         side: BorderSide(color: p.outline),
       ),
     ),
@@ -511,7 +521,7 @@ class FadePageRoute<T> extends PageRouteBuilder<T> {
           transitionsBuilder: (context, animation, _, child) => FadeTransition(
             opacity: CurvedAnimation(
               parent: animation,
-              curve: Curves.easeOut,
+              curve: Motion.curve,
               reverseCurve: Curves.easeIn,
             ),
             child: child,

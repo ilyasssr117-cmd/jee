@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart'
     show
@@ -42,6 +41,7 @@ import 'touch.dart';
 import 'widgets/app_button.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/expandable_text.dart';
+import 'widgets/glass.dart';
 
 const Map<String, String> _kMediaHeaders = kReelMediaHeaders;
 
@@ -1572,12 +1572,11 @@ class _ReelsTopBar extends StatelessWidget {
                 children: [
                   Text(
                     'For You',
-                    style: TextStyle(
+                    style: darkText.title.copyWith(
                       color: Colors.white,
                       fontSize: 17,
-                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.1,
-                      shadows: [
+                      shadows: const [
                         Shadow(blurRadius: 10, color: AppColors.scrimBlack66)
                       ],
                     ),
@@ -2112,7 +2111,7 @@ class _ReelViewState extends State<_ReelView>
                         opacity: _playFeedbackVisible ? 1 : 0,
                         child: AnimatedScale(
                           duration: Motion.quick,
-                          curve: Curves.easeOut,
+                          curve: Motion.curve,
                           scale: _playFeedbackVisible ? 1 : 0.86,
                           child: Container(
                             width: 58,
@@ -2168,7 +2167,7 @@ class _ReelViewState extends State<_ReelView>
                           child: Transform.scale(
                             scale: scale,
                             child: const Icon(
-                              Icons.favorite_rounded,
+                              CupertinoIcons.heart_fill,
                               size: 110,
                               color: AppColors.accent,
                               shadows: [
@@ -2253,20 +2252,19 @@ class _ReelViewState extends State<_ReelView>
                       color: AppColors.scrimBlack8C,
                       borderRadius: BorderRadius.circular(Radii.pill),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.fast_forward_rounded,
                           color: Colors.white,
                           size: 18,
                         ),
-                        SizedBox(width: 5),
+                        const SizedBox(width: 5),
                         Text(
                           '2x',
-                          style: TextStyle(
+                          style: darkText.label.copyWith(
                             color: Colors.white,
-                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -2322,7 +2320,7 @@ class _SkipFeedback extends StatelessWidget {
       child: IgnorePointer(
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
+          curve: Motion.curve,
           opacity: visible ? 1 : 0,
           child: Align(
             alignment: forward ? Alignment.centerRight : Alignment.centerLeft,
@@ -2334,7 +2332,7 @@ class _SkipFeedback extends StatelessWidget {
               child: TweenAnimationBuilder<double>(
                 key: ValueKey<int>(pulse),
                 tween: Tween<double>(begin: 0.88, end: 1),
-                duration: const Duration(milliseconds: 260),
+                duration: Motion.scroll,
                 curve: Curves.easeOutBack,
                 builder: (_, scale, child) => Transform.scale(
                   scale: scale,
@@ -2372,9 +2370,8 @@ class _SkipFeedback extends StatelessWidget {
                       const SizedBox(height: 1),
                       Text(
                         '${forward ? '+' : '−'}${seconds}s',
-                        style: const TextStyle(
+                        style: darkText.caption.copyWith(
                           color: Colors.white,
-                          fontSize: 12,
                           height: 1.1,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.1,
@@ -2586,7 +2583,6 @@ class _ActionRail extends StatelessWidget {
             return _RailButton(
               icon: liked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
               iconColor: liked ? AppColors.accent : Colors.white,
-              size: 33,
               label: _compact(count),
               pop: liked,
               haptic: Haptic.none,
@@ -2766,24 +2762,32 @@ class _StallSpinnerState extends State<_StallSpinner> {
   }
 }
 
+/// One spec for every action-rail button (like, save, comments,
+/// share, sound): a 46dp circular scrim disc, a 25dp glyph and one
+/// shared caption style for labels and counts alike. State (liked,
+/// saved, muted…) changes color/fill only — never geometry — so the
+/// rail reads as one system instead of five one-off buttons.
 class _RailButton extends StatelessWidget {
   const _RailButton({
     required this.icon,
     required this.label,
     required this.onTap,
     this.iconColor = Colors.white,
-    this.size = 29,
     this.progress,
     this.pop,
     this.haptic = Haptic.light,
     this.semanticLabel,
   });
 
+  /// Disc diameter (touch target) and glyph size, identical for all
+  /// rail buttons.
+  static const double discSize = 46;
+  static const double iconSize = 25;
+
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final Color iconColor;
-  final double size;
   final double? progress;
   final bool? pop;
   final Haptic haptic;
@@ -2794,7 +2798,7 @@ class _RailButton extends StatelessWidget {
     final glyph = Icon(
       icon,
       color: onTap == null ? Colors.white54 : iconColor,
-      size: size,
+      size: iconSize,
       shadows: const [Shadow(blurRadius: 14, color: AppColors.scrimBlack80)],
     );
     return Pressable(
@@ -2808,19 +2812,23 @@ class _RailButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: 46,
-              height: 46,
+              width: discSize,
+              height: discSize,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   // Scrim disc: guarantees icon legibility over any
-                  // video frame, bright or dark.
+                  // video frame, bright or dark. Small over-video
+                  // chips keep the tokenized scrim rather than
+                  // GlassSurface (see consistency changelog): a blur
+                  // per rail button over live video is costly and the
+                  // scrim is the sanctioned over-media fill.
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.scrimBlack59,
                       shape: BoxShape.circle,
                     ),
-                    child: SizedBox(width: 46, height: 46),
+                    child: SizedBox(width: discSize, height: discSize),
                   ),
                   if (progress != null)
                     SizedBox(
@@ -2842,12 +2850,12 @@ class _RailButton extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: darkText.caption.copyWith(
                 color: Colors.white,
-                fontSize: 12,
-                height: 1.2,
                 fontWeight: FontWeight.w600,
-                shadows: [Shadow(blurRadius: 10, color: AppColors.scrimStrong)],
+                shadows: const [
+                  Shadow(blurRadius: 10, color: AppColors.scrimStrong)
+                ],
               ),
             ),
           ],
@@ -3070,14 +3078,15 @@ class _ReelProgressBarState extends State<_ReelProgressBar> {
                 final thumbLeft = (width * shown - thumb / 2)
                     .clamp(0.0, width - thumb)
                     .toDouble();
-                const timeStyle = TextStyle(
+                final timeStyle = darkText.caption.copyWith(
                   color: Colors.white,
-                  fontSize: 12,
                   height: 1,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.15,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                  shadows: [Shadow(blurRadius: 8, color: AppColors.scrimBlackAA)],
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  shadows: const [
+                    Shadow(blurRadius: 8, color: AppColors.scrimBlackAA)
+                  ],
                 );
 
                 return Stack(
@@ -3171,39 +3180,22 @@ class _ReelErrorPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final windowsDesktop = defaultTargetPlatform == TargetPlatform.windows;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Gaps.xl),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 340),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.large),
-            child: windowsDesktop
-                ? DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.onMediaSurface,
-                      border: Border.all(
-                        color: AppColors.onMediaOutline,
-                      ),
-                      borderRadius: BorderRadius.circular(Radii.large),
-                    ),
-                    child: _reelErrorContent(),
-                  )
-                : BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color:
-                            AppColors.onMediaSurface.withValues(alpha: 0.85),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
-                        ),
-                        borderRadius: BorderRadius.circular(Radii.large),
-                      ),
-                      child: _reelErrorContent(),
-                    ),
-                  ),
+          // One glass for the control layer: the shared GlassSurface
+          // (sigma 20 + edge highlight) with the on-media tint, instead
+          // of a private raw BackdropFilter at sigma 8. GlassSurface
+          // itself falls back to an opaque surface on Windows / high
+          // contrast, replacing the old manual platform branch.
+          child: GlassSurface(
+            borderRadius: Radii.large,
+            tint: AppColors.onMediaSurface.withValues(alpha: 0.85),
+            opaqueTint: AppColors.onMediaSurface,
+            shadow: false,
+            child: _reelErrorContent(),
           ),
         ),
       ),
@@ -3226,21 +3218,16 @@ class _ReelErrorPanel extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Unable to load video',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: darkText.label,
                 ),
                 const SizedBox(height: 3),
-                const Text(
+                Text(
                   'Check your connection and try again.',
-                  style: TextStyle(
+                  style: darkText.caption.copyWith(
                     color: AppColors.onMediaTextMuted,
-                    fontSize: 12,
-                    height: 1.3,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(height: Gaps.sm),
@@ -3394,7 +3381,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
   final ScrollController _listController = ScrollController();
   late final AnimationController _settle = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 220),
+    duration: Motion.normal,
   );
   double _dy = 0;
   double _velocity = 0;
@@ -3572,7 +3559,10 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60, fontSize: 12),
+              style: darkText.caption.copyWith(
+                color: Colors.white60,
+                fontWeight: FontWeight.w400,
+              ),
             ),
             TextButton(
               onPressed: () => _load(more: true),
@@ -3617,7 +3607,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
           Text(
             _error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, height: 1.4),
+            style: darkText.body.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 10),
           Center(
@@ -3634,17 +3624,27 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
       return ListView(
         controller: scrollController,
         physics: physics,
-        children: const [
-          SizedBox(height: 100),
+        children: [
+          const SizedBox(height: 100),
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(CupertinoIcons.chat_bubble, color: Colors.white30, size: 34),
-                SizedBox(height: 12),
-                Text('No comments yet', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                SizedBox(height: 4),
-                Text('Be the first to leave a comment.', style: TextStyle(color: Colors.white38, fontSize: 12)),
+                const Icon(CupertinoIcons.chat_bubble,
+                    color: Colors.white30, size: 34),
+                const SizedBox(height: 12),
+                Text(
+                  'No comments yet',
+                  style: darkText.body.copyWith(color: Colors.white70),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Be the first to leave a comment.',
+                  style: darkText.caption.copyWith(
+                    color: Colors.white38,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ],
             ),
           ),
@@ -3677,7 +3677,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                           comment.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: darkText.caption.copyWith(
                             color: Colors.white,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -3688,7 +3688,10 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                         const SizedBox(width: 8),
                         Text(
                           _date(comment.createdAt),
-                          style: const TextStyle(color: Colors.white54, fontSize: 12),
+                          style: darkText.caption.copyWith(
+                            color: Colors.white54,
+                            fontWeight: FontWeight.w400,
+                          ),
                         ),
                       ],
                     ],
@@ -3696,19 +3699,16 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                   const SizedBox(height: 5),
                   Text(
                     comment.text,
-                    style: const TextStyle(
+                    style: darkText.body.copyWith(
                       color: AppColors.onMediaText,
-                      fontSize: 14,
-                      height: 1.4,
                     ),
                   ),
                   if (comment.replyCount > 0) ...[
                     const SizedBox(height: 7),
                     Text(
                       '${comment.replyCount} replies',
-                      style: const TextStyle(
+                      style: darkText.caption.copyWith(
                         color: Colors.white54,
-                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -3725,7 +3725,11 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                   const SizedBox(height: 4),
                   Text(
                     reelCompact(comment.likes),
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    style: darkText.caption.copyWith(
+                      color: Colors.white38,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ],
               ),
@@ -3771,7 +3775,7 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                     height: 4,
                     decoration: BoxDecoration(
                       color: Colors.white24,
-                      borderRadius: BorderRadius.circular(99),
+                      borderRadius: BorderRadius.circular(Radii.pill),
                     ),
                   ),
                 ),
@@ -3782,11 +3786,9 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                       const Expanded(
                         child: Text(
                           'Comments',
-                          style: TextStyle(
+                          style: darkText.headline.copyWith(
                             color: Colors.white,
                             fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -.2,
                           ),
                         ),
                       ),
@@ -3796,13 +3798,12 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
                               horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: .09),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(Radii.sheet),
                           ),
                           child: Text(
                             reelCompact(shownCount),
-                            style: const TextStyle(
+                            style: darkText.caption.copyWith(
                               color: Colors.white70,
-                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -3851,8 +3852,8 @@ class _XxxFollowCommentsSheetState extends State<_XxxFollowCommentsSheet>
             (position.pixels + delta).clamp(0.0, position.maxScrollExtent);
         unawaited(_listController.animateTo(
           target,
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
+          duration: Motion.micro,
+          curve: Motion.curve,
         ));
       }
       return KeyEventResult.handled;

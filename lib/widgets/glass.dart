@@ -23,6 +23,7 @@ class GlassSurface extends StatelessWidget {
     this.sigma = 20,
     this.padding,
     this.tint,
+    this.opaqueTint,
     this.shadow = true,
     this.blur = true,
   });
@@ -34,6 +35,12 @@ class GlassSurface extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   final Color? tint;
+
+  /// Fill used instead of the palette surface when glass falls back
+  /// to opaque (Windows / high contrast). For surfaces whose context
+  /// is always dark (over-media panels), this keeps the fallback dark
+  /// too instead of flipping to the light palette surface.
+  final Color? opaqueTint;
   final bool shadow;
 
   final bool blur;
@@ -45,7 +52,8 @@ class GlassSurface extends StatelessWidget {
     final radius = BorderRadius.circular(borderRadius);
 
     final Color fill = opaque
-        ? (dark ? AppColors.surfaceHigh : AppColors.surface)
+        ? (opaqueTint ??
+            (dark ? AppColors.surfaceHigh : AppColors.surface))
         : (tint ?? (dark ? const Color(0x2EFFFFFF) : const Color(0xB8FFFFFF)));
 
     Widget content = DecoratedBox(

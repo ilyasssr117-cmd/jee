@@ -78,7 +78,7 @@ class TvHomeShelves extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: 20,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(Radii.sheet),
         child: AspectRatio(
           aspectRatio: 21 / 9,
           child: Stack(

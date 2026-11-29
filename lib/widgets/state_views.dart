@@ -46,7 +46,7 @@ class StatusView extends StatelessWidget {
                 height: 64,
                 decoration: BoxDecoration(
                   color: dark ? OnDark.surface : AppColors.surface,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(Radii.card),
                 ),
                 child: Icon(
                   icon,

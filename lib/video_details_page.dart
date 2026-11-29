@@ -424,7 +424,7 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
                     Expanded(
                       flex: 3,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(Radii.sheet),
                         child: AspectRatio(
                           aspectRatio: 16 / 9,
                           child: VideoArtwork(
@@ -451,7 +451,7 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
                           VideoMetaLine(
                             video: video,
                             style: const TextStyle(
-                              color: Color(0xFFD6D9E2),
+                              color: OnDark.textSecondary,
                               fontSize: 15,
                               height: 1.35,
                               fontWeight: FontWeight.w500,
@@ -519,7 +519,7 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
     final meta = VideoMetaLine(
       video: video,
       style: const TextStyle(
-        color: Color(0xFFD6D9E2),
+        color: OnDark.textSecondary,
         fontSize: 12,
         height: 1.3,
         fontWeight: FontWeight.w500,
@@ -535,7 +535,8 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
         minHeight: _headerHeight(MediaQuery.sizeOf(context)),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(windowsDesktop ? 0 : 28),
+        borderRadius:
+            BorderRadius.circular(windowsDesktop ? 0 : Radii.hero),
         child: Stack(
           alignment: Alignment.bottomLeft,
           children: [
@@ -662,7 +663,7 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFFD6D9E2),
+                        color: OnDark.textSecondary,
                         fontSize: 13,
                         height: 1.42,
                       ),
@@ -831,7 +832,7 @@ class _VideoDetailsPageState extends State<VideoDetailsPage> {
                               Icons.check_rounded,
                               key: ValueKey<String>('copied'),
                               size: 20,
-                              color: Color(0xFF63D98B),
+                              color: AppColors.success,
                             )
                           : const Icon(
                               Icons.ios_share_rounded,

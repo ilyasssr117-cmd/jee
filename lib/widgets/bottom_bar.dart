@@ -211,7 +211,7 @@ class _AppBottomBarState extends State<AppBottomBar> {
                         else
                           AnimatedPositioned(
                             duration: const Duration(milliseconds: 230),
-                            curve: Curves.easeOutCubic,
+                            curve: Motion.curve,
                             left: indicatorLeft,
                             top: 0,
                             bottom: 0,

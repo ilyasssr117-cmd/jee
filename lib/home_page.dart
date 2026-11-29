@@ -912,7 +912,7 @@ class _HomePageState extends State<HomePage>
                     else
                       IgnorePointer(ignoring: searchOpen, child: content),
                     AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 160),
+                      duration: Motion.micro,
                       child: searchOpen
                           ? SearchOverlay(
                               key: const ValueKey<String>('search'),

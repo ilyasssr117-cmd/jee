@@ -1260,7 +1260,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 520),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
       ),
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(
@@ -2116,7 +2116,7 @@ class _FadeIn extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: 1),
       duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOut,
+      curve: Motion.curve,
       builder: (context, opacity, child) =>
           Opacity(opacity: opacity, child: child),
       child: child,

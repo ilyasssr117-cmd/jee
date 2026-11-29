@@ -86,8 +86,8 @@ class _AppIntroState extends State<AppIntro>
     if (_c.value >= start) return;
     unawaited(_c.animateTo(
       start,
-      duration: const Duration(milliseconds: 160),
-      curve: Curves.easeOut,
+      duration: Motion.micro,
+      curve: Motion.curve,
     ));
   }
 

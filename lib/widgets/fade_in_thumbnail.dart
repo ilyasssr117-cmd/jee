@@ -2,6 +2,8 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import '../app_theme.dart';
+
 class FadeInThumbnail extends StatefulWidget {
   const FadeInThumbnail({
     super.key,
@@ -95,7 +97,7 @@ class _FadeInThumbnailState extends State<FadeInThumbnail> {
         return AnimatedOpacity(
           opacity: frame == null ? 0 : 1,
           duration: _fadeDuration,
-          curve: Curves.easeOut,
+          curve: Motion.curve,
           child: child,
         );
       },

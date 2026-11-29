@@ -87,8 +87,8 @@ class _ToastViewState extends State<_ToastView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _fade = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 220),
-    reverseDuration: const Duration(milliseconds: 320),
+    duration: Motion.normal,
+    reverseDuration: Motion.fade,
   )..forward();
 
   Timer? _hide;
@@ -122,13 +122,13 @@ class _ToastViewState extends State<_ToastView>
               position: Tween<Offset>(
                 begin: const Offset(0, 0.25),
                 end: Offset.zero,
-              ).animate(CurvedAnimation(parent: _fade, curve: Curves.easeOut)),
+              ).animate(CurvedAnimation(parent: _fade, curve: Motion.curve)),
               child: Material(
                 color: Colors.transparent,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: const Color(0xEB1C1F2A),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(Radii.medium),
                     boxShadow: const [
                       BoxShadow(color: Color(0x4D000000), blurRadius: 14),
                     ],

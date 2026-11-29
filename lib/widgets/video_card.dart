@@ -173,7 +173,7 @@ class _FavoriteButton extends StatelessWidget {
                       : const Color(0x73000000),
                 ),
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
+                  duration: Motion.scroll,
                   switchInCurve: Curves.easeOutBack,
                   transitionBuilder: (child, animation) =>
                       ScaleTransition(scale: animation, child: child),

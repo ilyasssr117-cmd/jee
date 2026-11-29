@@ -94,7 +94,7 @@ class _TvFocusSurfaceState extends State<TvFocusSurface> {
       onKeyEvent: _onKey,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 130),
-        curve: Curves.easeOut,
+        curve: Motion.curve,
         constraints: BoxConstraints(
           minWidth: widget.minWidth ?? 0,
           minHeight: widget.minHeight ?? 0,

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../app_theme.dart';
 import '../content_source.dart';
 import '../touch.dart';
+import 'glass.dart';
 
 Future<ContentSource?> showContentSourcePicker(
   BuildContext context, {
@@ -24,8 +25,13 @@ Future<ContentSource?> showContentSourcePicker(
       children: [
         if (requiredChoice)
           Positioned.fill(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            // Full-screen barrier blur goes through the glass system
+            // (SoftBackdrop) at the shared control-layer strength
+            // (sigma 20, same as GlassSurface) instead of a private
+            // raw BackdropFilter; SoftBackdrop also honours the
+            // opaque fallbacks (Windows / high contrast).
+            child: SoftBackdrop(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: ColoredBox(
                 color: Colors.black.withValues(alpha: 0.38),
               ),
@@ -322,8 +328,8 @@ class _SourceOptionState extends State<_SourceOption> {
           if (mounted && value != _focused) setState(() => _focused = value);
         },
         child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
+        duration: Motion.micro,
+        curve: Motion.curve,
         decoration: BoxDecoration(
           color: selected
               ? AppColors.accent.withValues(alpha: 0.09)
